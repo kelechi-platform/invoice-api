@@ -15,7 +15,7 @@ This repository was created by the platform's create form, from the [nodejs-fast
 | An HTTPS address: `invoice-api.idp.seniormankelz.dev` | `kubernetes/httproute.yaml` |
 | A private storage bucket of its own | `kubernetes/objectbucket.yaml` |
 | Metrics, logs and traces sent to the platform's Grafana | `kubernetes/servicemonitor.yaml`, `src/observability.ts`, `src/logger.ts` |
-| Settings read from Vault | `kubernetes/externalsecret.yaml` |
+| A ready-made way to read secrets from Vault, switched off until you need it | `kubernetes/externalsecret.yaml` |
 | An entry in the portal's catalogue | `catalog-info.yaml` |
 
 ## How it gets deployed
@@ -49,9 +49,14 @@ curl -k --resolve invoice-api.idp.seniormankelz.dev:443:127.0.0.1 \
 
 ## Settings and secrets
 
-The service reads its settings from Vault at `secret/platform-team/invoice-api`. Each key stored there becomes an environment variable in the pod. Nothing secret belongs in this repository.
+A new service has no secrets, so nothing is read from Vault at first.
 
-The service starts without any settings. Until the Vault path holds at least one key, the `ExternalSecret` named `invoice-api-config` reports an error, which is expected. A platform engineer adds the first key; the command is in the header of `kubernetes/externalsecret.yaml`.
+When the service needs its first secret (a database password, an API key):
+
+1. Ask a platform engineer to store it in Vault at `secret/platform-team/invoice-api`. The command is in the header of `kubernetes/externalsecret.yaml`.
+2. Add the line `- externalsecret.yaml` under `resources:` in `kubernetes/kustomization.yaml`, and merge.
+
+Each key stored at that path then becomes an environment variable in the pod. Nothing secret belongs in this repository.
 
 The bucket's name and credentials arrive separately, in a Secret that the platform writes (`invoice-api-bucket-conn`). You do not manage those.
 
@@ -87,7 +92,7 @@ Do not add scanners or stages to the local file. Propose the change to the share
 | Merge to `main` | Test, build, scan, publish the image, sign it, update the deployment |
 | Tag `v*` | Same as a merge, but the deployment is not updated |
 
-The scan stops the pipeline on any HIGH or CRITICAL finding.
+The scan stops the pipeline on any HIGH or CRITICAL finding that has a fix available. Exceptions go in `.trivyignore`, which starts empty; the rules for adding one are in that file.
 
 Images are published to `ghcr.io/kelechi-platform/invoice-api`, tagged `sha-<first 7 characters of the commit>`, and `v<version>` for a tag.
 
