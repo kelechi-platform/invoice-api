@@ -24,9 +24,15 @@ resources:
 - deployment.yaml
 - service.yaml
 - servicemonitor.yaml
-- externalsecret.yaml
 - objectbucket.yaml
 - httproute.yaml
+# externalsecret.yaml is NOT listed on purpose. It copies the service's
+# settings from Vault, and this service has none. Listed, it reported
+# "Secret does not exist" and ArgoCD marked the whole service Degraded
+# although it was healthy.
+# When the service gets its first secret: ask a platform engineer to
+# store it in Vault, then add this line under resources and merge:
+#   - externalsecret.yaml
 images:
 - name: ghcr.io/kelechi-platform/invoice-api
   newName: ghcr.io/kelechi-platform/invoice-api
