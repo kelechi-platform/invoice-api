@@ -1,0 +1,36 @@
+---
+# service.yaml — invoice-api
+#
+# ClusterIP on port 3000. In-cluster only: there is no edge routing yet
+# (ADR-0033 — Gateway API, delivered with EKS in Phase 9; on kind, use
+# kubectl port-forward). ServiceMonitor scrapes /metrics
+# via this Service's `http` port name.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: invoice-api
+  labels:
+    app: invoice-api
+    app.kubernetes.io/name: invoice-api
+    app.kubernetes.io/component: api
+spec:
+  type: ClusterIP
+  selector:
+    app: invoice-api
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+      protocol: TCP
+---
+# ServiceAccount — pinned so Phase 8 RBAC hardening can grant scoped perms
+# per-service (e.g. read on the service's own Secret + ConfigMap only).
+# For MVP: default RBAC (no extra grants needed — app doesn't hit k8s API).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: invoice-api
+  labels:
+    app: invoice-api
+    app.kubernetes.io/name: invoice-api

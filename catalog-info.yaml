@@ -1,0 +1,59 @@
+---
+# catalog-info.yaml: the portal's catalogue entry for invoice-api
+#
+# The create form registers this file in Backstage for you (the
+# `catalog:register` step of the template). Nothing to add by hand.
+# After that, Backstage re-reads this file from the `main` branch, so a
+# change here shows up in the portal a few minutes after it is merged.
+#
+# Every link, annotation and relation below points at something that
+# exists. Backstage shows a warning on the page for each reference it
+# cannot resolve, so add one only when its target is real.
+
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: invoice-api
+  title: "invoice-api"
+  description: "Example service created through the portal"
+  tags:
+    - nodejs
+    - fastify
+    - typescript
+    - golden-path
+  links:
+    - title: Pipeline runs
+      url: https://github.com/kelechi-platform/invoice-api/actions
+      icon: dashboard
+    - title: Container images
+      url: https://github.com/kelechi-platform/invoice-api/pkgs/container/invoice-api
+      icon: catalog
+  annotations:
+    # Kubernetes tab: which pods belong to this service.
+    backstage.io/kubernetes-id: invoice-api
+    backstage.io/kubernetes-namespace: invoice-api
+    backstage.io/kubernetes-label-selector: "app=invoice-api"
+
+    # ArgoCD card: sync and health of the Application with this name.
+    argocd/app-name: invoice-api
+
+    # Source links and the "View source" button.
+    github.com/project-slug: kelechi-platform/invoice-api
+
+    # No `backstage.io/techdocs-ref` on purpose: the template ships no
+    # mkdocs.yml, so a Docs tab would only show a build error. Add the
+    # annotation together with mkdocs.yml and a docs/ folder.
+
+spec:
+  type: service
+  lifecycle: experimental       # change to `production` once it serves real users
+  owner: group:default/platform-team
+
+  # No `system` on purpose: the catalogue's systems (platform-infra,
+  # platform-observability, platform-security) describe the platform
+  # itself. Add `system: <name>` once your team has one in the catalogue.
+
+  # What this service needs from the platform to work.
+  dependsOn:
+    - component:default/crossplane          # creates the service's bucket (kubernetes/objectbucket.yaml)
+    - component:default/external-secrets    # copies its settings from Vault (kubernetes/externalsecret.yaml)
