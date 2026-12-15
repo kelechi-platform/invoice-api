@@ -26,7 +26,7 @@ RUN npx tsc
 
 # ---- Stage 2: runtime ----
 # distroless nodejs22:nonroot — no shell, runs as UID 65532
-FROM gcr.io/distroless/nodejs22-debian12:nonroot
+FROM gcr.io/distroless/nodejs22-debian13:nonroot
 
 WORKDIR /app
 
