@@ -36,4 +36,4 @@ resources:
 images:
 - name: ghcr.io/kelechi-platform/invoice-api
   newName: ghcr.io/kelechi-platform/invoice-api
-  newTag: sha-ad7f297
+  newTag: sha-b3c866b
